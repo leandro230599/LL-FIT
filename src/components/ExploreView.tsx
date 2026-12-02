@@ -1,21 +1,29 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect, useRef } from 'react';
 import {
   Search,
   X,
   SlidersHorizontal,
   Sparkles,
   PlayCircle,
+  PauseCircle,
   RotateCcw,
-  ArrowDown,
+  ArrowLeft,
+  CheckCircle2,
+  Loader2,
 } from 'lucide-react';
-import type { Exercise, MuscleGroupId } from '../types';
-import { EQUIPMENT_FILTERS, MUSCLE_GROUPS } from '../data/constants';
+import type { Exercise, MuscleGroupId, Routine } from '../types';
+import { EQUIPMENT_FILTERS, MUSCLE_GROUPS, MUSCLE_GROUP_MAP } from '../data/constants';
 import { ExerciseCard } from './ExerciseCard';
 
 interface ExploreViewProps {
   exercises: Exercise[];
   loading: boolean;
   favorites: Set<string>;
+  animateGifs: boolean;
+  onToggleAnimateGifs: () => void;
+  pickerRoutine: Routine | null;
+  onExitPicker: () => void;
+  onQuickAddToPicker: (ex: Exercise) => void;
   onSelectExercise: (ex: Exercise) => void;
   onToggleFavorite: (id: string) => void;
   onAddToRoutine: (ex: Exercise) => void;
@@ -27,6 +35,11 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   exercises,
   loading,
   favorites,
+  animateGifs,
+  onToggleAnimateGifs,
+  pickerRoutine,
+  onExitPicker,
+  onQuickAddToPicker,
   onSelectExercise,
   onToggleFavorite,
   onAddToRoutine,
@@ -34,22 +47,53 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   const [selectedGroup, setSelectedGroup] = useState<MuscleGroupId>('all');
   const [selectedEquipment, setSelectedEquipment] = useState<string>('all');
   const [search, setSearch] = useState('');
-  const [alwaysAnimateGifs, setAlwaysAnimateGifs] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [showAllOutsideRoutine, setShowAllOutsideRoutine] = useState(false);
+
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+
+  const routineTargetGroups = pickerRoutine?.targetGroups || [];
+  const restrictToRoutineGroups =
+    Boolean(pickerRoutine) && routineTargetGroups.length > 0 && !showAllOutsideRoutine;
+
+  const pickerExistingIds = useMemo(
+    () => new Set(pickerRoutine?.exercises.map((e) => e.exerciseId) || []),
+    [pickerRoutine]
+  );
+
+  // Reset sub-filters when entering/leaving picker mode
+  useEffect(() => {
+    setSelectedGroup('all');
+    setShowAllOutsideRoutine(false);
+    setVisibleCount(PAGE_SIZE);
+  }, [pickerRoutine?.id]);
 
   // Reset pagination when filters change
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [selectedGroup, selectedEquipment, search]);
+  }, [selectedGroup, selectedEquipment, search, restrictToRoutineGroups]);
+
+  // Available muscle groups to show as filter chips
+  const availableGroups = useMemo(() => {
+    if (!restrictToRoutineGroups) return MUSCLE_GROUPS;
+    const allowed = new Set<string>(routineTargetGroups);
+    return MUSCLE_GROUPS.filter((g) => g.id === 'all' || allowed.has(g.id));
+  }, [restrictToRoutineGroups, routineTargetGroups]);
+
+  const baseExercises = useMemo(() => {
+    if (!restrictToRoutineGroups) return exercises;
+    const allowed = new Set<string>(routineTargetGroups);
+    return exercises.filter((e) => allowed.has(e.group));
+  }, [exercises, restrictToRoutineGroups, routineTargetGroups]);
 
   const groupCounts = useMemo(() => {
-    const counts: Record<string, number> = { all: exercises.length };
-    for (const ex of exercises) {
+    const counts: Record<string, number> = { all: baseExercises.length };
+    for (const ex of baseExercises) {
       counts[ex.group] = (counts[ex.group] || 0) + 1;
     }
     return counts;
-  }, [exercises]);
+  }, [baseExercises]);
 
   const filtered = useMemo(() => {
     const q = search
@@ -58,7 +102,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '');
 
-    return exercises.filter((ex) => {
+    return baseExercises.filter((ex) => {
       if (selectedGroup !== 'all' && ex.group !== selectedGroup) return false;
       if (selectedEquipment !== 'all') {
         if (selectedEquipment === 'band') {
@@ -76,12 +120,31 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
       }
       return true;
     });
-  }, [exercises, selectedGroup, selectedEquipment, search]);
+  }, [baseExercises, selectedGroup, selectedEquipment, search]);
 
   const visibleExercises = useMemo(
     () => filtered.slice(0, visibleCount),
     [filtered, visibleCount]
   );
+
+  // Automatic Infinite Scroll via IntersectionObserver
+  useEffect(() => {
+    const node = sentinelRef.current;
+    if (!node) return;
+    if (visibleCount >= filtered.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisibleCount((prev) => Math.min(filtered.length, prev + PAGE_SIZE));
+        }
+      },
+      { rootMargin: '450px 0px' }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [visibleCount, filtered.length]);
 
   const hasActiveFilters =
     selectedGroup !== 'all' || selectedEquipment !== 'all' || search.trim() !== '';
@@ -94,42 +157,90 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
 
   return (
     <div className="space-y-5">
-      {/* Compact Athletic Banner */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#1D1410] via-[#16110F] to-[#21130A] dark:from-[#121723] dark:via-[#16110F] dark:to-[#20120A] border border-stone-800/80 dark:border-white/[0.08] p-5 sm:p-7 text-white shadow-xl">
-        <div className="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-orange-500/15 blur-3xl pointer-events-none" />
-        <div className="absolute -left-10 -bottom-14 w-48 h-48 rounded-full bg-sky-500/10 blur-3xl pointer-events-none" />
+      {/* Sticky Routine Picker Context Banner */}
+      {pickerRoutine && (
+        <div className="sticky top-[68px] z-30 p-3.5 sm:p-4 rounded-2xl theme-card border-2 theme-accent-border shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="min-w-0 space-y-1">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 theme-accent-text shrink-0" />
+              <span className="text-xs font-bold uppercase tracking-wider theme-accent-text">
+                Agregando directo a tu rutina
+              </span>
+            </div>
+            <p className="font-display font-bold text-base sm:text-lg theme-text truncate">
+              {pickerRoutine.name}{' '}
+              <span className="text-xs font-semibold theme-muted">
+                ({pickerRoutine.exercises.length} ejercicios)
+              </span>
+            </p>
+            {routineTargetGroups.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] theme-muted">Mostrando solo:</span>
+                {routineTargetGroups.map((g) => (
+                  <span
+                    key={g}
+                    className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${MUSCLE_GROUP_MAP[g].badgeClass}`}
+                  >
+                    {MUSCLE_GROUP_MAP[g].shortLabel}
+                  </span>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setShowAllOutsideRoutine((v) => !v)}
+                  className="text-[11px] font-bold theme-accent-text hover:underline ml-1 cursor-pointer"
+                >
+                  {showAllOutsideRoutine ? 'Filtrar solo mis músculos' : 'Ver otros músculos'}
+                </button>
+              </div>
+            )}
+          </div>
 
+          <button
+            type="button"
+            onClick={onExitPicker}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl theme-accent-btn font-bold text-xs sm:text-sm shrink-0 cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Volver a mi rutina
+          </button>
+        </div>
+      )}
+
+      {/* Hero Banner */}
+      <section className="relative overflow-hidden rounded-3xl theme-hero border border-white/10 p-5 sm:p-7 text-white shadow-xl">
         <div className="relative flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="space-y-1.5 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-500/15 border border-orange-500/30 text-orange-300 text-xs font-semibold">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-white/95 text-xs font-semibold">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>{exercises.length.toLocaleString('es-AR')} ejercicios con GIF demostrativo</span>
+              <span>{baseExercises.length.toLocaleString('es-AR')} ejercicios con GIF demostrativo</span>
             </div>
             <h1 className="font-display font-bold text-2xl sm:text-3xl tracking-tight leading-tight">
-              Biblioteca de Ejercicios de Gimnasio
+              {pickerRoutine ? 'Elegí ejercicios para tu rutina' : 'Biblioteca de Ejercicios'}
             </h1>
-            <p className="text-sm text-stone-300/90 leading-relaxed">
-              Explorá por grupo muscular o equipamiento, mirá la técnica animada paso a paso y armá tus rutinas semanales.
+            <p className="text-sm text-white/80 leading-relaxed">
+              {pickerRoutine
+                ? 'Tocá "+ Agregar" y se suman al instante (intercalando automáticamente si tenés varios músculos).'
+                : 'Deslizá hacia abajo para cargar más ejercicios automáticamente, filtrá por músculo o equipamiento y revisá la técnica.'}
             </p>
           </div>
 
           {/* Search Bar */}
           <div className="w-full lg:w-96 shrink-0">
             <div className="relative">
-              <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-white/60 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Buscar press banca, sentadilla, curl, espalda..."
-                className="w-full pl-10 pr-10 py-3 rounded-2xl bg-white/10 hover:bg-white/[0.13] focus:bg-white/[0.15] border border-white/15 focus:border-orange-500 text-sm text-white placeholder:text-stone-400 focus:outline-none transition-all"
+                placeholder="Buscar press, sentadilla, curl, remo..."
+                className="w-full pl-10 pr-10 py-3 rounded-2xl bg-white/12 hover:bg-white/16 focus:bg-white/18 border border-white/20 focus:border-white text-sm text-white placeholder:text-white/60 focus:outline-none transition-all"
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => setSearch('')}
                   aria-label="Limpiar búsqueda"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -139,47 +250,56 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         </div>
       </section>
 
-      {/* Muscle Group Horizontal Selector */}
+      {/* Muscle Group Selector & Controls */}
       <section aria-label="Grupos musculares" className="space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-xs font-bold uppercase tracking-wider theme-muted">
             Grupos musculares
           </h2>
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={() => setAlwaysAnimateGifs((v) => !v)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border whitespace-nowrap transition-all cursor-pointer ${
-                alwaysAnimateGifs
-                  ? 'bg-orange-500 text-white border-orange-500 shadow-xs'
-                  : 'bg-white dark:bg-[#161312] text-stone-600 dark:text-stone-300 border-stone-200 dark:border-white/10 hover:border-stone-300'
+              onClick={onToggleAnimateGifs}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border whitespace-nowrap transition-all cursor-pointer ${
+                animateGifs
+                  ? 'theme-accent-solid border-transparent shadow-xs'
+                  : 'theme-card theme-muted hover:opacity-90'
               }`}
             >
-              <PlayCircle className="w-3.5 h-3.5 shrink-0" />
-              <span>{alwaysAnimateGifs ? 'GIFs activos' : 'Animar GIFs'}</span>
+              {animateGifs ? (
+                <>
+                  <PauseCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>GIFs: Activados</span>
+                </>
+              ) : (
+                <>
+                  <PlayCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>GIFs: Pausados</span>
+                </>
+              )}
             </button>
 
             <button
               type="button"
               onClick={() => setShowFilters((v) => !v)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border whitespace-nowrap transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border whitespace-nowrap transition-all cursor-pointer ${
                 showFilters || selectedEquipment !== 'all'
-                  ? 'bg-stone-900 dark:bg-white text-white dark:text-stone-950 border-transparent'
-                  : 'bg-white dark:bg-[#161312] text-stone-600 dark:text-stone-300 border-stone-200 dark:border-white/10 hover:border-stone-300'
+                  ? 'theme-accent-soft theme-accent-text'
+                  : 'theme-card theme-text'
               }`}
             >
               <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
               <span>Equipo</span>
               {selectedEquipment !== 'all' && (
-                <span className="w-1.5 h-1.5 rounded-full bg-orange-500" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
               )}
             </button>
           </div>
         </div>
 
-        {/* Swipeable Muscle Chips */}
+        {/* Muscle Chips */}
         <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap">
-          {MUSCLE_GROUPS.map((group) => {
+          {availableGroups.map((group) => {
             const active = selectedGroup === group.id;
             const count = groupCounts[group.id] || 0;
             return (
@@ -189,20 +309,18 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                 onClick={() => setSelectedGroup(group.id)}
                 className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all cursor-pointer ${
                   active
-                    ? 'bg-orange-500 text-white border-orange-500 shadow-md shadow-orange-500/20'
-                    : 'bg-white dark:bg-[#161312] text-stone-700 dark:text-stone-200 border-stone-200/90 dark:border-white/[0.08] hover:border-stone-300 dark:hover:border-white/20'
+                    ? 'theme-accent-solid border-transparent shadow-md'
+                    : 'theme-card theme-text hover:opacity-90'
                 }`}
               >
                 <span
                   className="w-2 h-2 rounded-full shrink-0"
-                  style={{ backgroundColor: active ? '#090B10' : group.accent }}
+                  style={{ backgroundColor: active ? 'var(--accent-fg)' : group.accent }}
                 />
                 <span>{group.shortLabel}</span>
                 <span
                   className={`text-[11px] font-bold tabular-nums px-1.5 py-0.5 rounded-md ${
-                    active
-                      ? 'bg-black/20 text-white'
-                      : 'bg-stone-100 dark:bg-white/[0.07] text-stone-500 dark:text-stone-400'
+                    active ? 'bg-black/20' : 'theme-soft theme-muted'
                   }`}
                 >
                   {count}
@@ -212,18 +330,18 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
           })}
         </div>
 
-        {/* Collapsible Equipment Filter Strip */}
+        {/* Equipment Filter Strip */}
         {showFilters && (
-          <div className="p-3.5 rounded-2xl bg-white dark:bg-[#161312] border border-stone-200/80 dark:border-white/[0.08] space-y-2">
+          <div className="p-3.5 rounded-2xl theme-card border space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-stone-500 dark:text-stone-400">
+              <span className="text-xs font-semibold theme-muted">
                 Filtrar por equipamiento disponible
               </span>
               {selectedEquipment !== 'all' && (
                 <button
                   type="button"
                   onClick={() => setSelectedEquipment('all')}
-                  className="text-xs font-semibold text-orange-600 dark:text-orange-400 hover:underline cursor-pointer"
+                  className="text-xs font-bold theme-accent-text hover:underline cursor-pointer"
                 >
                   Limpiar equipo
                 </button>
@@ -238,9 +356,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                     type="button"
                     onClick={() => setSelectedEquipment(eq.id)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                      active
-                        ? 'bg-stone-900 dark:bg-orange-500 text-white'
-                        : 'bg-stone-100 dark:bg-white/[0.06] text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-white/10'
+                      active ? 'theme-accent-solid' : 'theme-soft theme-text hover:opacity-85'
                     }`}
                   >
                     {eq.label}
@@ -253,29 +369,21 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
       </section>
 
       {/* Results Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-stone-500 dark:text-stone-400">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm theme-muted">
         <p>
           Mostrando{' '}
-          <strong className="text-stone-900 dark:text-white tabular-nums">
-            {visibleExercises.length}
-          </strong>{' '}
-          de{' '}
-          <strong className="text-stone-900 dark:text-white tabular-nums">
+          <strong className="theme-text tabular-nums">{visibleExercises.length}</strong> de{' '}
+          <strong className="theme-text tabular-nums">
             {filtered.length.toLocaleString('es-AR')}
           </strong>{' '}
           ejercicios
-          {!alwaysAnimateGifs && (
-            <span className="hidden md:inline text-stone-400">
-              {' '}· Pasá el cursor o tocá un ejercicio para ver su GIF animado
-            </span>
-          )}
         </p>
 
         {hasActiveFilters && (
           <button
             type="button"
             onClick={resetFilters}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-orange-600 dark:text-orange-400 hover:underline cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-bold theme-accent-text hover:underline cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Restablecer filtros
@@ -283,33 +391,33 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         )}
       </div>
 
-      {/* Exercise Grid */}
+      {/* Exercise Grid + Infinite Scroll Sentinel */}
       {loading ? (
         <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {Array.from({ length: 8 }).map((_, i) => (
             <div
               key={i}
-              className="rounded-2xl bg-white dark:bg-[#161312] border border-stone-200/80 dark:border-white/[0.07] p-3.5 space-y-3 animate-pulse"
+              className="rounded-2xl theme-card border p-3.5 space-y-3 animate-pulse"
             >
-              <div className="aspect-square rounded-xl bg-stone-200 dark:bg-white/5" />
-              <div className="h-4 w-24 rounded bg-stone-200 dark:bg-white/5" />
-              <div className="h-5 w-3/4 rounded bg-stone-200 dark:bg-white/5" />
-              <div className="h-9 rounded-xl bg-stone-200 dark:bg-white/5" />
+              <div className="aspect-square rounded-xl theme-soft" />
+              <div className="h-4 w-24 rounded theme-soft" />
+              <div className="h-5 w-3/4 rounded theme-soft" />
+              <div className="h-9 rounded-xl theme-soft" />
             </div>
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-3xl bg-white dark:bg-[#161312] border border-stone-200/80 dark:border-white/[0.08] p-10 text-center space-y-3">
-          <p className="font-display font-bold text-lg text-stone-900 dark:text-white">
+        <div className="rounded-3xl theme-card border p-10 text-center space-y-3">
+          <p className="font-display font-bold text-lg theme-text">
             No encontramos ejercicios con esos filtros
           </p>
-          <p className="text-sm text-stone-500 dark:text-stone-400 max-w-md mx-auto">
-            Probá buscando otro término (en español o inglés, como &quot;sentadilla&quot;, &quot;press&quot; o &quot;squat&quot;) o quitá el filtro de equipamiento.
+          <p className="text-sm theme-muted max-w-md mx-auto">
+            Probá buscando otro término o quitá el filtro de equipamiento.
           </p>
           <button
             type="button"
             onClick={resetFilters}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-white font-bold text-sm cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl theme-accent-btn font-bold text-sm cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" />
             Ver todos los ejercicios
@@ -323,26 +431,35 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                 key={ex.id}
                 exercise={ex}
                 isFavorite={favorites.has(ex.id)}
-                alwaysAnimateGifs={alwaysAnimateGifs}
+                alwaysAnimateGifs={animateGifs}
+                pickerMode={Boolean(pickerRoutine)}
+                isAddedInPicker={pickerExistingIds.has(ex.id)}
                 onSelect={onSelectExercise}
                 onToggleFavorite={onToggleFavorite}
-                onAddToRoutine={onAddToRoutine}
+                onAddToRoutine={(item) => {
+                  if (pickerRoutine) {
+                    onQuickAddToPicker(item);
+                  } else {
+                    onAddToRoutine(item);
+                  }
+                }}
               />
             ))}
           </div>
 
-          {visibleCount < filtered.length && (
-            <div className="flex justify-center pt-2">
-              <button
-                type="button"
-                onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white dark:bg-[#161312] hover:bg-stone-100 dark:hover:bg-white/[0.08] border border-stone-200 dark:border-white/10 text-sm font-bold text-stone-900 dark:text-white shadow-xs transition-all cursor-pointer"
-              >
-                <ArrowDown className="w-4 h-4 text-orange-500 dark:text-orange-400" />
-                Cargar más ejercicios ({filtered.length - visibleCount} restantes)
-              </button>
-            </div>
-          )}
+          {/* Infinite Scroll Sentinel */}
+          <div ref={sentinelRef} className="py-6 flex items-center justify-center">
+            {visibleCount < filtered.length ? (
+              <div className="inline-flex items-center gap-2 text-xs font-semibold theme-muted">
+                <Loader2 className="w-4 h-4 animate-spin theme-accent-text" />
+                <span>Cargando más ejercicios...</span>
+              </div>
+            ) : (
+              <p className="text-xs font-medium theme-muted">
+                Llegaste al final · {filtered.length.toLocaleString('es-AR')} ejercicios mostrados
+              </p>
+            )}
+          </div>
         </>
       )}
     </div>

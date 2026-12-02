@@ -52,8 +52,8 @@ export const MuscleMapSvg: React.FC<MuscleMapSvgProps> = ({ target, secondary })
   });
 
   const fillFor = (zone: ZoneKey) => {
-    if (primaryZones.has(zone)) return '#f97316';
-    if (secondaryZones.has(zone)) return '#2dd4bf';
+    if (primaryZones.has(zone)) return 'var(--accent)';
+    if (secondaryZones.has(zone)) return '#14b8a6';
     return 'currentColor';
   };
 
@@ -133,9 +133,9 @@ export const MuscleMapSvg: React.FC<MuscleMapSvgProps> = ({ target, secondary })
       </div>
 
       {/* Legend */}
-      <div className="flex items-center gap-4 text-[11px] text-stone-500 dark:text-stone-400">
+      <div className="flex items-center gap-4 text-[11px] theme-muted">
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-orange-500" />
+          <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: 'var(--accent)' }} />
           Principal
         </span>
         <span className="inline-flex items-center gap-1.5">

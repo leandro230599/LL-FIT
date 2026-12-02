@@ -2,10 +2,12 @@ import type {
   ActiveWorkout,
   BodyWeightEntry,
   Routine,
+  ThemeId,
   WeightEntry,
   WorkoutLog,
 } from '../types';
 import { STARTER_TEMPLATES } from '../data/constants';
+import { THEME_MAP } from '../data/themes';
 
 const KEYS = {
   routines: 'llfit_routines_v1',
@@ -16,10 +18,11 @@ const KEYS = {
   legacyHistory: 'pulso_history_v1',
   activeWorkout: 'llfit_active_workout_v1',
   legacyActiveWorkout: 'pulso_active_workout_v1',
-  theme: 'llfit_theme_v1',
-  legacyTheme: 'pulso_theme_v1',
+  theme: 'llfit_theme_v2',
+  legacyTheme: 'llfit_theme_v1',
   weightEntries: 'llfit_weight_entries_v1',
   bodyWeight: 'llfit_body_weight_v1',
+  animateGifs: 'llfit_animate_gifs_v1',
 };
 
 function readWithMigration(primaryKey: string, legacyKey: string): string | null {
@@ -128,19 +131,38 @@ export function saveActiveWorkout(workout: ActiveWorkout | null): void {
   }
 }
 
-export function loadTheme(): 'dark' | 'light' {
+export function loadTheme(): ThemeId {
   try {
     const raw = readWithMigration(KEYS.theme, KEYS.legacyTheme);
-    if (raw === 'light' || raw === 'dark') return raw;
-    return 'dark';
+    if (raw && raw in THEME_MAP) return raw as ThemeId;
+    if (raw === 'light') return 'solar-light';
+    return 'carbon-flame';
   } catch {
-    return 'dark';
+    return 'carbon-flame';
   }
 }
 
-export function saveTheme(theme: 'dark' | 'light'): void {
+export function saveTheme(theme: ThemeId): void {
   try {
     localStorage.setItem(KEYS.theme, theme);
+  } catch {
+    // ignore
+  }
+}
+
+export function loadAnimateGifs(): boolean {
+  try {
+    const raw = localStorage.getItem(KEYS.animateGifs);
+    if (raw === 'false') return false;
+    return true; // Animated GIFs ON by default
+  } catch {
+    return true;
+  }
+}
+
+export function saveAnimateGifs(animate: boolean): void {
+  try {
+    localStorage.setItem(KEYS.animateGifs, String(animate));
   } catch {
     // ignore
   }

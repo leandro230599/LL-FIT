@@ -1,4 +1,4 @@
-import type { JointId, JointMobilityItem } from '../types';
+import type { JointId, JointMobilityItem, SpecificMuscleGroupId } from '../types';
 
 export interface JointMeta {
   id: JointId;
@@ -13,8 +13,8 @@ export const JOINT_CATEGORIES: JointMeta[] = [
     id: 'all',
     label: 'Todas las articulaciones',
     shortLabel: 'Todas',
-    accent: '#f97316',
-    badgeClass: 'bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-500/30',
+    accent: '#14b8a6',
+    badgeClass: 'bg-teal-500/15 text-teal-700 dark:text-teal-300 border-teal-500/30',
   },
   {
     id: 'hombros',
@@ -24,11 +24,25 @@ export const JOINT_CATEGORIES: JointMeta[] = [
     badgeClass: 'bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/30',
   },
   {
-    id: 'columna',
-    label: 'Columna y Torácica',
-    shortLabel: 'Columna',
+    id: 'codos',
+    label: 'Codos y Brazos',
+    shortLabel: 'Codos / Brazos',
+    accent: '#06b6d4',
+    badgeClass: 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/30',
+  },
+  {
+    id: 'munecas',
+    label: 'Muñecas y Antebrazos',
+    shortLabel: 'Muñecas',
     accent: '#3b82f6',
     badgeClass: 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30',
+  },
+  {
+    id: 'columna',
+    label: 'Columna, Pecho y Core',
+    shortLabel: 'Columna',
+    accent: '#f97316',
+    badgeClass: 'bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-500/30',
   },
   {
     id: 'cadera',
@@ -52,13 +66,6 @@ export const JOINT_CATEGORIES: JointMeta[] = [
     badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
   },
   {
-    id: 'munecas',
-    label: 'Muñecas y Codos',
-    shortLabel: 'Muñecas',
-    accent: '#06b6d4',
-    badgeClass: 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/30',
-  },
-  {
     id: 'cuello',
     label: 'Cuello y Cervicales',
     shortLabel: 'Cuello',
@@ -76,7 +83,7 @@ export const JOINT_META_MAP: Record<JointId, JointMeta> = JOINT_CATEGORIES.reduc
 );
 
 export const JOINT_MOBILITY_ITEMS: JointMobilityItem[] = [
-  // HOMBROS Y ESCÁPULAS
+  // ==================== PECHO Y HOMBROS ====================
   {
     exerciseId: '1167',
     titleEs: 'Apertura dinámica de pecho y hombros',
@@ -88,12 +95,82 @@ export const JOINT_MOBILITY_ITEMS: JointMobilityItem[] = [
     idealBefore: ['pecho', 'hombros', 'triceps'],
   },
   {
+    exerciseId: '3145',
+    titleEs: 'Flexión escapular (Push-up Plus)',
+    joint: 'hombros',
+    phase: 'calentamiento',
+    prescription: '2 × 12 reps controladas',
+    musclesServed: ['Serrato anterior', 'Pectoral', 'Estabilizadores del hombro'],
+    benefit: 'Activa la musculatura profunda del pecho y escápulas para empujar más firme y sin dolor de hombro.',
+    idealBefore: ['pecho', 'hombros', 'triceps'],
+  },
+  {
+    exerciseId: '1259',
+    titleEs: 'Apertura profunda de pecho manos tras nuca',
+    joint: 'hombros',
+    phase: 'ambos',
+    prescription: '2 × 25–30 seg',
+    musclesServed: ['Pectoral mayor y menor', 'Hombro anterior', 'Columna torácica'],
+    benefit: 'Libera acortamiento pectoral y mejora el rango completo en press de banca y aperturas.',
+    idealBefore: ['pecho', 'hombros'],
+  },
+  {
+    exerciseId: '0659',
+    titleEs: 'Activación suave de pecho y hombros en pared',
+    joint: 'hombros',
+    phase: 'calentamiento',
+    prescription: '2 × 15 reps suaves',
+    musclesServed: ['Pectorales', 'Tríceps', 'Deltoides anterior'],
+    benefit: 'Calienta progresivamente codos, muñecas y pectorales sin carga pesada antes de tu primera serie.',
+    idealBefore: ['pecho', 'triceps', 'hombros'],
+  },
+  {
+    exerciseId: '1271',
+    titleEs: 'Movilidad anterior de hombro y pectoral',
+    joint: 'hombros',
+    phase: 'ambos',
+    prescription: '2 × 30 seg por lado',
+    musclesServed: ['Pectoral mayor', 'Deltoides anterior', 'Bíceps'],
+    benefit: 'Libera rigidez en el hombro anterior y mejora la postura retraída para empujes y sentadilla con barra atrás.',
+    idealBefore: ['pecho', 'hombros', 'biceps', 'piernas'],
+  },
+  {
+    exerciseId: '0993',
+    titleEs: 'Aperturas posteriores con banda (Band Pull-Apart)',
+    joint: 'hombros',
+    phase: 'calentamiento',
+    prescription: '2 × 15–20 reps',
+    musclesServed: ['Deltoides posterior', 'Romboides', 'Manguito rotador'],
+    benefit: 'El mejor calentamiento de gimnasio para lubricar hombros y activar la espalda alta antes de press o jalón.',
+    idealBefore: ['hombros', 'pecho', 'espalda'],
+  },
+  {
+    exerciseId: '1017',
+    titleEs: 'Elevación en "Y" con banda para manguito rotador',
+    joint: 'hombros',
+    phase: 'calentamiento',
+    prescription: '2 × 12 reps lentas',
+    musclesServed: ['Manguito rotador', 'Trapecio inferior', 'Deltoides'],
+    benefit: 'Prepara el manguito rotador y la elevación escapular antes de press militar y elevaciones laterales.',
+    idealBefore: ['hombros', 'pecho', 'espalda'],
+  },
+  {
+    exerciseId: '1022',
+    titleEs: 'Remo posterior con banda (activación de hombro)',
+    joint: 'hombros',
+    phase: 'calentamiento',
+    prescription: '2 × 15 reps',
+    musclesServed: ['Deltoides posterior', 'Trapecio medio', 'Espalda alta'],
+    benefit: 'Despierta la parte trasera del hombro para equilibrar la articulación antes de entrenar torso.',
+    idealBefore: ['hombros', 'espalda'],
+  },
+  {
     exerciseId: '3021',
     titleEs: 'Protracción y retracción escapular en plancha',
     joint: 'hombros',
     phase: 'calentamiento',
     prescription: '2 × 10–12 reps lentas',
-    musclesServed: ['Serrato anterior', 'Trapecio medio', 'Estabilizadores del hombro'],
+    musclesServed: ['Serrato anterior', 'Trapecio medio', 'Hombros'],
     benefit: 'Activa el control escapular para proteger el hombro durante press de banca, fondos y flexiones.',
     idealBefore: ['pecho', 'hombros', 'espalda'],
   },
@@ -118,16 +195,6 @@ export const JOINT_MOBILITY_ITEMS: JointMobilityItem[] = [
     idealBefore: ['pecho', 'triceps', 'hombros'],
   },
   {
-    exerciseId: '1271',
-    titleEs: 'Movilidad anterior de hombro y pectoral',
-    joint: 'hombros',
-    phase: 'ambos',
-    prescription: '2 × 30 seg por lado',
-    musclesServed: ['Pectoral mayor', 'Deltoides anterior', 'Bíceps'],
-    benefit: 'Libera rigidez en el hombro anterior y mejora la postura retraída para empujes y sentadilla con barra atrás.',
-    idealBefore: ['pecho', 'hombros', 'piernas'],
-  },
-  {
     exerciseId: '0669',
     titleEs: 'Estiramiento cruzado de deltoides posterior',
     joint: 'hombros',
@@ -137,28 +204,90 @@ export const JOINT_MOBILITY_ITEMS: JointMobilityItem[] = [
     benefit: 'Alivia la tensión en la cápsula posterior del hombro después de entrenar espalda o presses.',
     idealBefore: ['hombros', 'espalda'],
   },
+
+  // ==================== CODOS, BÍCEPS Y TRÍCEPS ====================
+  {
+    exerciseId: '0968',
+    titleEs: 'Activación articular de codos y bíceps con banda',
+    joint: 'codos',
+    phase: 'calentamiento',
+    prescription: '2 × 15–20 reps ligeras',
+    musclesServed: ['Bíceps braquial', 'Braquial anterior', 'Tendón del codo'],
+    benefit: 'Lubrica la articulación del codo y llena de sangre el bíceps sin fatigar antes de curls pesados o dominadas.',
+    idealBefore: ['biceps', 'espalda', 'antebrazos'],
+  },
+  {
+    exerciseId: '0986',
+    titleEs: 'Movilidad y bombeo de bíceps alto con banda',
+    joint: 'codos',
+    phase: 'calentamiento',
+    prescription: '2 × 12 reps por brazo',
+    musclesServed: ['Cabeza larga y corta del bíceps', 'Hombro', 'Codo'],
+    benefit: 'Prepara el tendón proximal del bíceps en elevación de hombro antes de curls inclinados o en polea.',
+    idealBefore: ['biceps', 'hombros'],
+  },
+  {
+    exerciseId: '1405',
+    titleEs: 'Apertura posterior para bíceps y pecho',
+    joint: 'codos',
+    phase: 'ambos',
+    prescription: '2 × 25–30 seg',
+    musclesServed: ['Bíceps braquial', 'Pectoral mayor', 'Deltoides anterior'],
+    benefit: 'Estira en extensión completa el bíceps y el hombro anterior, ideal antes y después de entrenar brazos.',
+    idealBefore: ['biceps', 'pecho'],
+  },
+  {
+    exerciseId: '3123',
+    titleEs: 'Flexo-extensión controlada de codos con banda',
+    joint: 'codos',
+    phase: 'calentamiento',
+    prescription: '2 × 15 reps suaves',
+    musclesServed: ['Bíceps', 'Antebrazos', 'Articulación del codo'],
+    benefit: 'Calienta tendones del codo de forma continua con baja resistencia para prevenir molestias en barra recta.',
+    idealBefore: ['biceps', 'antebrazos'],
+  },
+  {
+    exerciseId: '0998',
+    titleEs: 'Activación articular de tríceps y codos con banda',
+    joint: 'codos',
+    phase: 'calentamiento',
+    prescription: '2 × 15–20 reps ligeras',
+    musclesServed: ['Tríceps braquial', 'Tendón tricipital', 'Codo'],
+    benefit: 'Lubrica el codo en extensión antes de press francés, fondos o extensiones en polea pesadas.',
+    idealBefore: ['triceps', 'pecho', 'hombros'],
+  },
+  {
+    exerciseId: '0817',
+    titleEs: 'Estiramiento clásico de tríceps y codo',
+    joint: 'codos',
+    phase: 'ambos',
+    prescription: '2 × 25 seg por brazo',
+    musclesServed: ['Tríceps (cabeza larga)', 'Codo', 'Hombro'],
+    benefit: 'Mejora la flexión del codo y libera tensión del tendón del tríceps antes o después de entrenar brazos.',
+    idealBefore: ['triceps', 'hombros'],
+  },
   {
     exerciseId: '0643',
-    titleEs: 'Movilidad sobre la cabeza de hombro y tríceps',
-    joint: 'hombros',
+    titleEs: 'Movilidad sobre la cabeza de tríceps y hombro',
+    joint: 'codos',
     phase: 'ambos',
     prescription: '2 × 25–30 seg por brazo',
     musclesServed: ['Cabeza larga del tríceps', 'Dorsal ancho', 'Hombro'],
-    benefit: 'Mejora la flexión completa de hombro necesaria para press militar, pullovers y extensiones sobre la cabeza.',
-    idealBefore: ['hombros', 'triceps', 'espalda'],
+    benefit: 'Gana rango sobre la cabeza necesario para extensiones tras nuca, pullovers y press militar.',
+    idealBefore: ['triceps', 'hombros', 'espalda'],
   },
   {
-    exerciseId: '1346',
-    titleEs: 'Apertura de dorsal y hombro de rodillas',
-    joint: 'hombros',
-    phase: 'ambos',
-    prescription: '2 × 30 seg',
-    musclesServed: ['Dorsal ancho', 'Columna torácica', 'Hombros'],
-    benefit: 'Desbloquea dorsales tensos y mejora la extensión torácica para tracciones verticales y presses.',
-    idealBefore: ['espalda', 'hombros', 'pecho'],
+    exerciseId: '1745',
+    titleEs: 'Extensión y estiramiento sentado de tríceps',
+    joint: 'codos',
+    phase: 'enfriamiento',
+    prescription: '2 × 30 seg por brazo',
+    musclesServed: ['Tríceps', 'Dorsal superior', 'Hombros'],
+    benefit: 'Descarga el tríceps tras sesiones intensas de empuje o brazos.',
+    idealBefore: ['triceps', 'pecho'],
   },
 
-  // MUÑECAS Y CODOS
+  // ==================== MUÑECAS Y ANTEBRAZOS ====================
   {
     exerciseId: '1428',
     titleEs: 'Círculos articulares de muñecas',
@@ -166,28 +295,48 @@ export const JOINT_MOBILITY_ITEMS: JointMobilityItem[] = [
     phase: 'calentamiento',
     prescription: '2 × 15 círculos hacia cada lado',
     musclesServed: ['Flexores de muñeca', 'Extensores del antebrazo'],
-    benefit: 'Lubrica la articulación radiocarpiana antes de barras pesadas, flexiones, press de banca o sentadilla frontal.',
-    idealBefore: ['pecho', 'biceps', 'triceps', 'antebrazos', 'hombros'],
+    benefit: 'Lubrica la articulación radiocarpiana antes de barras pesadas, flexiones, press de banca o curls.',
+    idealBefore: ['antebrazos', 'pecho', 'biceps', 'triceps', 'hombros'],
   },
   {
     exerciseId: '0721',
-    titleEs: 'Movilidad y estiramiento de muñecas y antebrazos',
+    titleEs: 'Estiramiento de muñecas y antebrazos',
     joint: 'munecas',
     phase: 'ambos',
     prescription: '2 × 25 seg por lado',
     musclesServed: ['Antebrazos', 'Tendones flexores', 'Agarre'],
     benefit: 'Reduce sobrecarga en muñecas y codos (prevención de epicondilitis) en curls, dominadas y remos.',
-    idealBefore: ['biceps', 'antebrazos', 'espalda', 'triceps'],
+    idealBefore: ['antebrazos', 'biceps', 'espalda', 'triceps'],
+  },
+  {
+    exerciseId: '1016',
+    titleEs: 'Activación de flexores de muñeca con banda',
+    joint: 'munecas',
+    phase: 'calentamiento',
+    prescription: '2 × 15 reps ligeras',
+    musclesServed: ['Flexores del antebrazo', 'Muñecas', 'Agarre'],
+    benefit: 'Prepara el agarre y estabiliza la muñeca antes de peso muerto, remos y curls con barra.',
+    idealBefore: ['antebrazos', 'biceps', 'espalda'],
+  },
+  {
+    exerciseId: '0994',
+    titleEs: 'Activación de extensores de muñeca con banda',
+    joint: 'munecas',
+    phase: 'calentamiento',
+    prescription: '2 × 15 reps ligeras',
+    musclesServed: ['Extensores del antebrazo', 'Codo lateral'],
+    benefit: 'Equilibra la musculatura del antebrazo para evitar molestias al sostener barras o mancuernas.',
+    idealBefore: ['antebrazos', 'biceps', 'triceps'],
   },
 
-  // CUELLO Y CERVICALES
+  // ==================== CUELLO Y CERVICALES ====================
   {
     exerciseId: '1403',
     titleEs: 'Inclinación lateral controlada de cuello',
     joint: 'cuello',
     phase: 'ambos',
     prescription: '2 × 20–25 seg por lado',
-    musclesServed: ['Trapecio superior', 'Elevador de la escápula', 'Esternocleidomastoideo'],
+    musclesServed: ['Trapecio superior', 'Elevador de la escápula', 'Cuello'],
     benefit: 'Libera rigidez cervical acumulada y prepara el cuello antes de cargas sobre hombros y trapecios.',
     idealBefore: ['hombros', 'espalda'],
   },
@@ -202,7 +351,7 @@ export const JOINT_MOBILITY_ITEMS: JointMobilityItem[] = [
     idealBefore: ['espalda', 'hombros'],
   },
 
-  // COLUMNA Y TORÁCICA
+  // ==================== COLUMNA, ESPALDA Y CORE ====================
   {
     exerciseId: '1604',
     titleEs: 'El mejor estiramiento del mundo (World\'s Greatest Stretch)',
@@ -224,6 +373,26 @@ export const JOINT_MOBILITY_ITEMS: JointMobilityItem[] = [
     idealBefore: ['espalda', 'abdomen', 'pecho'],
   },
   {
+    exerciseId: '1346',
+    titleEs: 'Apertura de dorsal y columna de rodillas',
+    joint: 'columna',
+    phase: 'ambos',
+    prescription: '2 × 30 seg',
+    musclesServed: ['Dorsal ancho', 'Columna torácica', 'Hombros'],
+    benefit: 'Desbloquea dorsales tensos y mejora la extensión torácica para jalones, dominadas y presses.',
+    idealBefore: ['espalda', 'hombros', 'pecho'],
+  },
+  {
+    exerciseId: '0794',
+    titleEs: 'Estiramiento lateral de dorsal y cintura de pie',
+    joint: 'columna',
+    phase: 'ambos',
+    prescription: '2 × 25 seg por lado',
+    musclesServed: ['Dorsal ancho', 'Oblicuos', 'Intercostales'],
+    benefit: 'Abre toda la cadena lateral del tronco antes de espalda o ejercicios de abdomen.',
+    idealBefore: ['espalda', 'abdomen'],
+  },
+  {
     exerciseId: '1363',
     titleEs: 'Extensión y articulación de columna',
     joint: 'columna',
@@ -234,6 +403,26 @@ export const JOINT_MOBILITY_ITEMS: JointMobilityItem[] = [
     idealBefore: ['espalda', 'piernas', 'abdomen'],
   },
   {
+    exerciseId: '3662',
+    titleEs: 'Transición Pike a Cobra (movilidad de core y columna)',
+    joint: 'columna',
+    phase: 'calentamiento',
+    prescription: '2 × 8 reps fluidas',
+    musclesServed: ['Recto abdominal', 'Columna lumbar y torácica', 'Hombros', 'Isquios'],
+    benefit: 'Activa el core y moviliza la columna en flexión y extensión antes de abdomen, pecho o cardio.',
+    idealBefore: ['abdomen', 'pecho', 'cardio', 'espalda'],
+  },
+  {
+    exerciseId: '3147',
+    titleEs: 'Basculación pélvica y activación de core',
+    joint: 'columna',
+    phase: 'calentamiento',
+    prescription: '2 × 12–15 reps',
+    musclesServed: ['Core profundo', 'Abdominales', 'Glúteos', 'Lumbares'],
+    benefit: 'Enseña a encontrar la pelvis neutra y activa el abdomen profundo protegiendo la zona lumbar.',
+    idealBefore: ['abdomen', 'gluteos', 'piernas'],
+  },
+  {
     exerciseId: '1419',
     titleEs: 'Rotación lumbar cruzada (Iron Cross)',
     joint: 'columna',
@@ -241,7 +430,17 @@ export const JOINT_MOBILITY_ITEMS: JointMobilityItem[] = [
     prescription: '2 × 8–10 reps por lado',
     musclesServed: ['Zona lumbar', 'Glúteo medio', 'Oblicuos', 'Pectoral'],
     benefit: 'Libera la transición lumbo-pélvica y reduce rigidez en la espalda baja.',
-    idealBefore: ['piernas', 'gluteos', 'espalda', 'abdomen'],
+    idealBefore: ['abdomen', 'piernas', 'gluteos', 'espalda'],
+  },
+  {
+    exerciseId: '1358',
+    titleEs: 'Estiramiento lateral de espalda en suelo',
+    joint: 'columna',
+    phase: 'enfriamiento',
+    prescription: '2 × 30 seg por lado',
+    musclesServed: ['Dorsales', 'Cuadrado lumbar', 'Oblicuos'],
+    benefit: 'Descarga tensiones laterales en la espalda tras remos, dominadas o trabajo de oblicuos.',
+    idealBefore: ['espalda', 'abdomen'],
   },
   {
     exerciseId: '1365',
@@ -264,7 +463,7 @@ export const JOINT_MOBILITY_ITEMS: JointMobilityItem[] = [
     idealBefore: ['espalda', 'piernas'],
   },
 
-  // CADERAS Y PELVIS
+  // ==================== CADERAS, PIERNAS Y GLÚTEOS ====================
   {
     exerciseId: '1685',
     titleEs: 'Sentadilla profunda con alcance sobre la cabeza',
@@ -292,7 +491,7 @@ export const JOINT_MOBILITY_ITEMS: JointMobilityItem[] = [
     phase: 'calentamiento',
     prescription: '2 × 8 reps por pierna',
     musclesServed: ['Flexores de cadera', 'Glúteos', 'Oblicuos', 'Cuádriceps'],
-    benefit: 'Estira dinámicamente el psoas y activa glúteos antes de zancadas, prensa o carrera.',
+    benefit: 'Estira dinámicamente el psoas y activa glúteos antes de zancadas, prensa o cardio.',
     idealBefore: ['piernas', 'gluteos', 'cardio', 'abdomen'],
   },
   {
@@ -306,14 +505,14 @@ export const JOINT_MOBILITY_ITEMS: JointMobilityItem[] = [
     idealBefore: ['piernas', 'gluteos'],
   },
   {
-    exerciseId: '3147',
-    titleEs: 'Basculación pélvica controlada',
+    exerciseId: '1494',
+    titleEs: 'Apertura de caderas y aductores (Mariposa)',
     joint: 'cadera',
-    phase: 'calentamiento',
-    prescription: '2 × 12–15 reps',
-    musclesServed: ['Core profundo', 'Glúteos', 'Lumbares'],
-    benefit: 'Enseña a encontrar la pelvis neutra y evita hiperextensión lumbar en hip thrust y sentadilla.',
-    idealBefore: ['gluteos', 'abdomen', 'piernas'],
+    phase: 'ambos',
+    prescription: '2 × 30 seg suaves',
+    musclesServed: ['Aductores', 'Ingles', 'Cápsula de cadera'],
+    benefit: 'Desbloquea la cara interna del muslo y mejora la movilidad pélvica para sentadillas profundas.',
+    idealBefore: ['piernas', 'gluteos'],
   },
   {
     exerciseId: '1422',
@@ -342,8 +541,28 @@ export const JOINT_MOBILITY_ITEMS: JointMobilityItem[] = [
     phase: 'ambos',
     prescription: '2 × 30 seg por pierna',
     musclesServed: ['Isquiotibiales', 'Flexores de cadera', 'Glúteos'],
-    benefit: 'Mejora el rango de bisagra de cadera necesario para peso muerto rumano y zancadas.',
+    benefit: 'Mejora el rango de bisagra de cadera necesario para peso muerto rumano, zancadas y carrera.',
     idealBefore: ['piernas', 'gluteos', 'cardio'],
+  },
+  {
+    exerciseId: '1511',
+    titleEs: 'Estiramiento clásico de isquiotibiales',
+    joint: 'cadera',
+    phase: 'enfriamiento',
+    prescription: '2 × 30 seg por pierna',
+    musclesServed: ['Isquiotibiales', 'Cadena posterior', 'Lumbares'],
+    benefit: 'Relaja los femorales después de peso muerto, curl femoral o cardio intenso.',
+    idealBefore: ['piernas', 'gluteos', 'cardio'],
+  },
+  {
+    exerciseId: '1418',
+    titleEs: 'Rodillas al pecho (descarga lumbar y glúteos)',
+    joint: 'cadera',
+    phase: 'enfriamiento',
+    prescription: '2 × 30 seg',
+    musclesServed: ['Glúteos', 'Zona lumbar', 'Flexores de cadera'],
+    benefit: 'Descomprime la espalda baja y relaja glúteos al terminar tu rutina de tren inferior.',
+    idealBefore: ['gluteos', 'piernas'],
   },
   {
     exerciseId: '2567',
@@ -356,7 +575,7 @@ export const JOINT_MOBILITY_ITEMS: JointMobilityItem[] = [
     idealBefore: ['gluteos', 'piernas'],
   },
 
-  // RODILLAS
+  // ==================== RODILLAS ====================
   {
     exerciseId: '0257',
     titleEs: 'Círculos articulares de rodillas',
@@ -377,8 +596,18 @@ export const JOINT_MOBILITY_ITEMS: JointMobilityItem[] = [
     benefit: 'Mejora la flexión de rodilla sin rigidez anterior, ideal antes o después de sentadillas y extensiones.',
     idealBefore: ['piernas', 'gluteos'],
   },
+  {
+    exerciseId: '0613',
+    titleEs: 'Estiramiento lateral de cuádriceps y rodilla',
+    joint: 'rodillas',
+    phase: 'enfriamiento',
+    prescription: '2 × 30 seg por pierna',
+    musclesServed: ['Cuádriceps', 'Recto femoral', 'Rodilla'],
+    benefit: 'Alivia la tensión sobre el tendón rotuliano tras sentadillas, prensa o extensiones de cuádriceps.',
+    idealBefore: ['piernas', 'cardio'],
+  },
 
-  // TOBILLOS
+  // ==================== TOBILLOS Y PANTORRILLAS ====================
   {
     exerciseId: '1368',
     titleEs: 'Círculos completos de tobillos',
@@ -387,7 +616,7 @@ export const JOINT_MOBILITY_ITEMS: JointMobilityItem[] = [
     prescription: '2 × 15 círculos por pie y sentido',
     musclesServed: ['Tobillos', 'Tibial anterior', 'Gemelos y sóleo'],
     benefit: 'Despierta la articulación del tobillo, mejora el equilibrio y previene esguinces en cardio y piernas.',
-    idealBefore: ['piernas', 'pantorrillas', 'cardio', 'gluteos'],
+    idealBefore: ['pantorrillas', 'piernas', 'cardio', 'gluteos'],
   },
   {
     exerciseId: '1377',
@@ -397,7 +626,17 @@ export const JOINT_MOBILITY_ITEMS: JointMobilityItem[] = [
     prescription: '2 × 30 seg por pierna',
     musclesServed: ['Gastrocnemio', 'Sóleo', 'Tendón de Aquiles'],
     benefit: 'Gana rango de dorsiflexión para que las rodillas avancen bien y el talón no se despegue en sentadillas.',
-    idealBefore: ['piernas', 'pantorrillas', 'cardio'],
+    idealBefore: ['pantorrillas', 'piernas', 'cardio'],
+  },
+  {
+    exerciseId: '1398',
+    titleEs: 'Estiramiento de gemelos y tobillo de pie',
+    joint: 'tobillos',
+    phase: 'ambos',
+    prescription: '2 × 25 seg por pierna',
+    musclesServed: ['Gemelos', 'Sóleo', 'Tobillo'],
+    benefit: 'Prepara y relaja el tríceps sural antes o después de elevaciones de talones, saltos o trote.',
+    idealBefore: ['pantorrillas', 'cardio'],
   },
   {
     exerciseId: '1390',
@@ -406,7 +645,37 @@ export const JOINT_MOBILITY_ITEMS: JointMobilityItem[] = [
     phase: 'enfriamiento',
     prescription: '2 × 30 seg por pierna',
     musclesServed: ['Gemelos', 'Sóleo', 'Fascia plantar'],
-    benefit: 'Relaja la cadena posterior inferior después de correr, saltar o entrenar elevaciones de talones.',
+    benefit: 'Relaja la cadena posterior inferior después de correr, saltar o entrenar pantorrillas.',
     idealBefore: ['pantorrillas', 'piernas', 'cardio'],
   },
 ];
+
+/**
+ * Picks exactly ONE best warmup mobility movement per requested muscle group (avoiding duplicates).
+ */
+export function getMobilityForMuscleGroups(
+  groups: SpecificMuscleGroupId[],
+  existingIds: Set<string> = new Set()
+): JointMobilityItem[] {
+  const picked: JointMobilityItem[] = [];
+  const used = new Set<string>(existingIds);
+
+  for (const group of groups) {
+    // Prefer calentamiento or ambos where this group is the primary (first) idealBefore
+    const candidates = JOINT_MOBILITY_ITEMS.filter(
+      (item) => !used.has(item.exerciseId) && item.idealBefore.includes(group)
+    );
+    const primaryWarmup = candidates.find(
+      (item) => item.phase === 'calentamiento' && item.idealBefore[0] === group
+    );
+    const anyWarmup = candidates.find((item) => item.phase !== 'enfriamiento');
+    const chosen = primaryWarmup || anyWarmup || candidates[0];
+
+    if (chosen) {
+      picked.push(chosen);
+      used.add(chosen.exerciseId);
+    }
+  }
+
+  return picked;
+}

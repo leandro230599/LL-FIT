@@ -61,7 +61,7 @@ interface ProgressionChartProps {
 const ProgressionChart: React.FC<ProgressionChartProps> = ({
   points,
   unit,
-  accent = '#f97316',
+  accent = 'var(--accent)',
 }) => {
   if (points.length === 0) return null;
 
@@ -205,6 +205,7 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
   const [showDropdown, setShowDropdown] = useState(false);
   const [entryDate, setEntryDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [weightKg, setWeightKg] = useState<number>(40);
+  const [weightUnit, setWeightUnit] = useState<'kg' | 'ladrillos'>('kg');
   const [reps, setReps] = useState<number>(8);
   const [sets, setSets] = useState<number>(4);
   const [rpe, setRpe] = useState<number>(8);
@@ -290,6 +291,7 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
       exerciseId: selectedExId,
       date: entryDate,
       weightKg,
+      weightUnit,
       reps,
       sets: Math.max(1, sets),
       rpe,
@@ -345,9 +347,9 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
         <button
           type="button"
           onClick={handleExportLogs}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-[#161312] border border-stone-200 dark:border-white/10 text-xs sm:text-sm font-semibold text-stone-700 dark:text-stone-200 hover:border-orange-500/50 self-start sm:self-auto cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl theme-card border border-stone-200 dark:border-white/10 text-xs sm:text-sm font-semibold text-stone-700 dark:text-stone-200 hover:theme-accent-border/50 self-start sm:self-auto cursor-pointer"
         >
-          <Download className="w-4 h-4 text-orange-500 dark:text-orange-400" />
+          <Download className="w-4 h-4 theme-accent-text" />
           Exportar registros
         </button>
       </div>
@@ -369,7 +371,7 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
               onClick={() => setSubTab(item.id as typeof subTab)}
               className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
                 active
-                  ? 'bg-white dark:bg-orange-500 text-white shadow-xs'
+                  ? 'bg-white dark:theme-accent-solid shadow-xs'
                   : 'text-stone-600 dark:text-stone-300'
               }`}
             >
@@ -385,8 +387,8 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
         <div className="space-y-6">
           {/* Quick KPIs */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="p-4 rounded-2xl bg-white dark:bg-[#161312] border border-stone-200/80 dark:border-white/[0.08]">
-              <div className="w-8 h-8 rounded-xl bg-orange-500/15 text-orange-600 dark:text-orange-400 flex items-center justify-center mb-2">
+            <div className="p-4 rounded-2xl theme-card border border-stone-200/80 dark:border-white/[0.08]">
+              <div className="w-8 h-8 rounded-xl theme-accent-soft theme-accent-text flex items-center justify-center mb-2">
                 <Award className="w-4 h-4" />
               </div>
               <p className="text-xs text-stone-500 dark:text-stone-400 font-medium">Ejercicios medidos</p>
@@ -394,7 +396,7 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
                 {exercisePRs.length}
               </p>
             </div>
-            <div className="p-4 rounded-2xl bg-white dark:bg-[#161312] border border-stone-200/80 dark:border-white/[0.08]">
+            <div className="p-4 rounded-2xl theme-card border border-stone-200/80 dark:border-white/[0.08]">
               <div className="w-8 h-8 rounded-xl bg-sky-400/15 text-sky-600 dark:text-sky-400 flex items-center justify-center mb-2">
                 <TrendingUp className="w-4 h-4" />
               </div>
@@ -403,7 +405,7 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
                 {weightEntries.length}
               </p>
             </div>
-            <div className="p-4 rounded-2xl bg-white dark:bg-[#161312] border border-stone-200/80 dark:border-white/[0.08]">
+            <div className="p-4 rounded-2xl theme-card border border-stone-200/80 dark:border-white/[0.08]">
               <div className="w-8 h-8 rounded-xl bg-amber-400/15 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-2">
                 <Weight className="w-4 h-4" />
               </div>
@@ -414,7 +416,7 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
                   : '—'}
               </p>
             </div>
-            <div className="p-4 rounded-2xl bg-white dark:bg-[#161312] border border-stone-200/80 dark:border-white/[0.08]">
+            <div className="p-4 rounded-2xl theme-card border border-stone-200/80 dark:border-white/[0.08]">
               <div className="w-8 h-8 rounded-xl bg-violet-400/15 text-violet-600 dark:text-violet-400 flex items-center justify-center mb-2">
                 <Trophy className="w-4 h-4" />
               </div>
@@ -432,11 +434,11 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
             {/* Left: Register new lift form */}
             <form
               onSubmit={handleWeightSubmit}
-              className="lg:col-span-5 p-5 rounded-3xl bg-white dark:bg-[#161312] border border-stone-200/80 dark:border-white/[0.08] space-y-4 shadow-sm"
+              className="lg:col-span-5 p-5 rounded-3xl theme-card border border-stone-200/80 dark:border-white/[0.08] space-y-4 shadow-sm"
             >
               <div>
                 <h2 className="font-display font-bold text-lg text-stone-900 dark:text-white flex items-center gap-2">
-                  <Plus className="w-5 h-5 text-orange-500 dark:text-orange-400" />
+                  <Plus className="w-5 h-5 theme-accent-text" />
                   Registrar nuevo peso
                 </h2>
                 <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
@@ -457,7 +459,7 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
                     }}
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
                       selectedExId === q.id
-                        ? 'bg-orange-500 text-white'
+                        ? 'theme-accent-solid'
                         : 'bg-stone-100 dark:bg-white/[0.06] text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-white/10'
                     }`}
                   >
@@ -485,7 +487,7 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
                       setShowDropdown(true);
                     }}
                     placeholder="Buscar entre 1.324 ejercicios..."
-                    className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 text-sm font-semibold text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 text-sm font-semibold text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
                   />
                   {showDropdown && (
                     <button
@@ -536,17 +538,39 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
               {/* Numeric inputs */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-stone-500 dark:text-stone-400 mb-1">
-                    Peso (kg)
-                  </label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="text-xs font-semibold text-stone-500 dark:text-stone-400">
+                      {weightUnit === 'ladrillos' ? 'Ladrillos' : 'Peso (kg)'}
+                    </label>
+                    <div className="inline-flex rounded-md theme-soft border p-0.5 text-[10px] font-bold">
+                      <button
+                        type="button"
+                        onClick={() => setWeightUnit('kg')}
+                        className={`px-1.5 py-0.5 rounded cursor-pointer ${
+                          weightUnit === 'kg' ? 'theme-accent-solid' : 'theme-muted'
+                        }`}
+                      >
+                        kg
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setWeightUnit('ladrillos')}
+                        className={`px-1.5 py-0.5 rounded cursor-pointer ${
+                          weightUnit === 'ladrillos' ? 'theme-accent-solid' : 'theme-muted'
+                        }`}
+                      >
+                        Ladr.
+                      </button>
+                    </div>
+                  </div>
                   <input
                     type="number"
                     min={0}
-                    step={0.5}
+                    step={weightUnit === 'ladrillos' ? 1 : 0.5}
                     required
                     value={weightKg}
                     onChange={(e) => setWeightKg(Number(e.target.value))}
-                    className="w-full px-3 py-2.5 rounded-xl bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    className="w-full px-3 py-2.5 rounded-xl bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
                   />
                 </div>
                 <div>
@@ -560,7 +584,7 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
                     required
                     value={reps}
                     onChange={(e) => setReps(Number(e.target.value))}
-                    className="w-full px-3 py-2.5 rounded-xl bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    className="w-full px-3 py-2.5 rounded-xl bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
                   />
                 </div>
                 <div>
@@ -573,7 +597,7 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
                     max={20}
                     value={sets}
                     onChange={(e) => setSets(Number(e.target.value))}
-                    className="w-full px-3 py-2.5 rounded-xl bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    className="w-full px-3 py-2.5 rounded-xl bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
                   />
                 </div>
                 <div>
@@ -584,7 +608,7 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
                     type="date"
                     value={entryDate}
                     onChange={(e) => setEntryDate(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    className="w-full px-3 py-2.5 rounded-xl bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
                   />
                 </div>
               </div>
@@ -595,7 +619,7 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
                   <span className="font-semibold text-stone-500 dark:text-stone-400">
                     Esfuerzo percibido (RPE)
                   </span>
-                  <span className="font-bold text-orange-600 dark:text-orange-400 tabular-nums">
+                  <span className="font-bold theme-accent-text tabular-nums">
                     {rpe} / 10
                   </span>
                 </div>
@@ -606,7 +630,7 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
                   step={0.5}
                   value={rpe}
                   onChange={(e) => setRpe(Number(e.target.value))}
-                  className="w-full accent-orange-500 cursor-pointer"
+                  className="w-full accent-[var(--accent)] cursor-pointer"
                 />
               </div>
 
@@ -615,14 +639,14 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Nota opcional (ej: técnica limpia, subir 2.5 kg)"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 text-xs sm:text-sm text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-white/[0.06] border border-stone-200 dark:border-white/10 text-xs sm:text-sm text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
               />
 
               {/* Live Calculated Preview */}
               <div className="grid grid-cols-2 gap-2 p-3 rounded-2xl bg-stone-50 dark:bg-white/[0.04] border border-stone-200/70 dark:border-white/[0.06] text-center">
                 <div>
                   <p className="text-[10px] font-bold uppercase text-stone-400">1RM Estimado</p>
-                  <p className="font-display font-bold text-base text-orange-600 dark:text-orange-400 tabular-nums">
+                  <p className="font-display font-bold text-base theme-accent-text tabular-nums">
                     {live1RM} kg
                   </p>
                 </div>
@@ -636,7 +660,7 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
 
               <button
                 type="submit"
-                className="w-full py-3 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-white font-bold text-sm shadow-lg shadow-orange-500/20 transition-all cursor-pointer"
+                className="w-full py-3 rounded-2xl theme-accent-btn font-bold text-sm shadow-lg shadow-orange-500/20 transition-all cursor-pointer"
               >
                 Guardar marca en mi registro
               </button>
@@ -645,7 +669,7 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
             {/* Right: PR List + Interactive Evolution Chart */}
             <div className="lg:col-span-7 space-y-5">
               {exercisePRs.length === 0 ? (
-                <div className="p-10 rounded-3xl bg-white dark:bg-[#161312] border border-stone-200/80 dark:border-white/[0.08] text-center space-y-2">
+                <div className="p-10 rounded-3xl theme-card border border-stone-200/80 dark:border-white/[0.08] text-center space-y-2">
                   <Trophy className="w-10 h-10 text-orange-500/70 mx-auto" />
                   <h3 className="font-display font-bold text-lg text-stone-900 dark:text-white">
                     Tu cuaderno de cargas está listo
@@ -658,7 +682,7 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
                 <>
                   {/* Inspected Exercise Chart Card */}
                   {activeInspected && (
-                    <div className="p-5 rounded-3xl bg-white dark:bg-[#161312] border border-stone-200/80 dark:border-white/[0.08] space-y-4">
+                    <div className="p-5 rounded-3xl theme-card border border-stone-200/80 dark:border-white/[0.08] space-y-4">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
                           {activeInspected.exercise && (
@@ -672,7 +696,7 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
                             />
                           )}
                           <div className="min-w-0">
-                            <p className="text-[11px] font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">
+                            <p className="text-[11px] font-bold uppercase tracking-wider theme-accent-text">
                               Evolución de carga
                             </p>
                             <h3 className="font-display font-bold text-base sm:text-lg text-stone-900 dark:text-white truncate">
@@ -684,7 +708,7 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
                         <div className="flex items-center gap-3 text-right">
                           <div>
                             <p className="text-[10px] uppercase text-stone-400 font-bold">PR Máximo</p>
-                            <p className="font-display font-bold text-lg text-orange-600 dark:text-orange-400 tabular-nums">
+                            <p className="font-display font-bold text-lg theme-accent-text tabular-nums">
                               {activeInspected.maxWeight} kg
                             </p>
                           </div>
@@ -714,7 +738,12 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
                           >
                             <div className="min-w-0">
                               <span className="font-bold text-stone-900 dark:text-white tabular-nums">
-                                {item.weightKg} kg
+                                {item.weightKg}{' '}
+                                {item.weightUnit === 'ladrillos'
+                                  ? item.weightKg === 1
+                                    ? 'ladrillo'
+                                    : 'ladrillos'
+                                  : 'kg'}
                               </span>{' '}
                               <span className="text-stone-500 dark:text-stone-400 tabular-nums">
                                 · {item.sets}×{item.reps} reps
@@ -763,8 +792,8 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
                             }}
                             className={`p-3.5 rounded-2xl border text-left transition-all flex items-center justify-between gap-3 cursor-pointer ${
                               selected
-                                ? 'bg-white dark:bg-[#211A16] border-orange-500 shadow-md shadow-orange-500/10'
-                                : 'bg-white dark:bg-[#161312] border-stone-200/80 dark:border-white/[0.07] hover:border-stone-300 dark:hover:border-white/20'
+                                ? 'bg-white dark:bg-[#211A16] theme-accent-border shadow-md shadow-orange-500/10'
+                                : 'theme-card border-stone-200/80 dark:border-white/[0.07] hover:border-stone-300 dark:hover:border-white/20'
                             }`}
                           >
                             <div className="min-w-0">
@@ -777,7 +806,7 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
                               </p>
                             </div>
                             <div className="text-right shrink-0">
-                              <p className="font-display font-bold text-base text-orange-600 dark:text-orange-400 tabular-nums">
+                              <p className="font-display font-bold text-base theme-accent-text tabular-nums">
                                 {pr.maxWeight} kg
                               </p>
                               {pr.delta !== 0 && (
@@ -807,7 +836,7 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <form
             onSubmit={handleBodyWeightSubmit}
-            className="lg:col-span-4 p-5 rounded-3xl bg-white dark:bg-[#161312] border border-stone-200/80 dark:border-white/[0.08] space-y-4"
+            className="lg:col-span-4 p-5 rounded-3xl theme-card border border-stone-200/80 dark:border-white/[0.08] space-y-4"
           >
             <h2 className="font-display font-bold text-lg text-stone-900 dark:text-white flex items-center gap-2">
               <Scale className="w-5 h-5 text-sky-400" />
@@ -858,7 +887,7 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
             </button>
           </form>
 
-          <div className="lg:col-span-8 p-5 rounded-3xl bg-white dark:bg-[#161312] border border-stone-200/80 dark:border-white/[0.08] space-y-4">
+          <div className="lg:col-span-8 p-5 rounded-3xl theme-card border border-stone-200/80 dark:border-white/[0.08] space-y-4">
             {sortedBodyWeight.length === 0 ? (
               <div className="py-10 text-center space-y-2">
                 <Scale className="w-8 h-8 text-stone-400 mx-auto" />
@@ -942,19 +971,19 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
       {subTab === 'sessions' && (
         <div className="space-y-4">
           <div className="grid grid-cols-3 gap-3">
-            <div className="p-4 rounded-2xl bg-white dark:bg-[#161312] border border-stone-200/80 dark:border-white/[0.08]">
+            <div className="p-4 rounded-2xl theme-card border border-stone-200/80 dark:border-white/[0.08]">
               <Trophy className="w-4 h-4 text-orange-500 mb-1" />
               <p className="text-xs text-stone-400">Sesiones</p>
               <p className="font-display font-bold text-xl tabular-nums">{history.length}</p>
             </div>
-            <div className="p-4 rounded-2xl bg-white dark:bg-[#161312] border border-stone-200/80 dark:border-white/[0.08]">
+            <div className="p-4 rounded-2xl theme-card border border-stone-200/80 dark:border-white/[0.08]">
               <Flame className="w-4 h-4 text-amber-400 mb-1" />
               <p className="text-xs text-stone-400">Series totales</p>
               <p className="font-display font-bold text-xl tabular-nums">
                 {history.reduce((s, l) => s + l.totalSets, 0)}
               </p>
             </div>
-            <div className="p-4 rounded-2xl bg-white dark:bg-[#161312] border border-stone-200/80 dark:border-white/[0.08]">
+            <div className="p-4 rounded-2xl theme-card border border-stone-200/80 dark:border-white/[0.08]">
               <Clock className="w-4 h-4 text-violet-400 mb-1" />
               <p className="text-xs text-stone-400">Minutos</p>
               <p className="font-display font-bold text-xl tabular-nums">
@@ -964,7 +993,7 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
           </div>
 
           {history.length === 0 ? (
-            <div className="p-10 rounded-3xl bg-white dark:bg-[#161312] border border-stone-200/80 dark:border-white/[0.08] text-center space-y-2">
+            <div className="p-10 rounded-3xl theme-card border border-stone-200/80 dark:border-white/[0.08] text-center space-y-2">
               <History className="w-8 h-8 text-stone-400 mx-auto" />
               <p className="font-bold text-stone-900 dark:text-white">
                 Todavía no completaste sesiones desde Entrenar
@@ -978,7 +1007,7 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
               {history.map((log) => (
                 <div
                   key={log.id}
-                  className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#161312] border border-stone-200/80 dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  className="p-4 sm:p-5 rounded-2xl theme-card border border-stone-200/80 dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div className="space-y-1.5">
                     <p className="text-xs font-semibold text-stone-400">
@@ -1022,7 +1051,7 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
                       </div>
                       <div>
                         <p className="text-[10px] uppercase text-stone-400 font-semibold">Volumen</p>
-                        <p className="text-sm font-bold tabular-nums text-orange-600 dark:text-orange-400">
+                        <p className="text-sm font-bold tabular-nums theme-accent-text">
                           {log.totalVolumeKg.toLocaleString('es-AR')} kg
                         </p>
                       </div>
@@ -1045,7 +1074,7 @@ export const WeightTrackerView: React.FC<WeightTrackerViewProps> = ({
       {/* SUBTAB 4: FAVORITES */}
       {subTab === 'favorites' && (
         favoriteExercises.length === 0 ? (
-          <div className="p-10 rounded-3xl bg-white dark:bg-[#161312] border border-stone-200/80 dark:border-white/[0.08] text-center space-y-2">
+          <div className="p-10 rounded-3xl theme-card border border-stone-200/80 dark:border-white/[0.08] text-center space-y-2">
             <Heart className="w-8 h-8 text-stone-400 mx-auto" />
             <p className="font-bold text-stone-900 dark:text-white">
               Todavía no guardaste favoritos

@@ -26,7 +26,7 @@ export const SplitGuidePanel: React.FC<SplitGuidePanelProps> = ({ onApplySplit }
       {/* Intro card */}
       <div className="p-5 rounded-3xl bg-gradient-to-br from-[#1D1410] via-[#16110F] to-[#21130A] border border-white/10 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1 max-w-2xl">
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-400">
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold theme-accent-text">
             <Sparkles className="w-4 h-4" />
             Guía práctica de organización semanal
           </div>
@@ -46,7 +46,7 @@ export const SplitGuidePanel: React.FC<SplitGuidePanelProps> = ({ onApplySplit }
               onClick={() => setDaysFilter(d)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                 daysFilter === d
-                  ? 'bg-orange-500 text-white'
+                  ? 'theme-accent-solid'
                   : 'text-stone-200 hover:bg-white/10'
               }`}
             >
@@ -61,13 +61,13 @@ export const SplitGuidePanel: React.FC<SplitGuidePanelProps> = ({ onApplySplit }
         {filtered.map((split) => (
           <article
             key={split.id}
-            className="rounded-3xl bg-white dark:bg-[#161312] border border-stone-200/80 dark:border-white/[0.08] overflow-hidden shadow-sm"
+            className="rounded-3xl theme-card border border-stone-200/80 dark:border-white/[0.08] overflow-hidden shadow-sm"
           >
             {/* Header */}
             <div className="p-5 border-b border-stone-200/80 dark:border-white/[0.08] flex flex-col md:flex-row md:items-start justify-between gap-4">
               <div className="space-y-2 max-w-3xl">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-500/15 text-orange-700 dark:text-orange-300 border border-orange-500/30">
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold theme-accent-soft text-orange-700 dark:text-orange-300 border theme-accent-border/30">
                     {split.tag}
                   </span>
                   <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-stone-100 dark:bg-white/[0.07] text-stone-700 dark:text-stone-200">
@@ -85,7 +85,7 @@ export const SplitGuidePanel: React.FC<SplitGuidePanelProps> = ({ onApplySplit }
                   {split.summary}
                 </p>
                 <p className="text-xs font-semibold text-stone-500 dark:text-stone-400 flex items-center gap-1.5">
-                  <Target className="w-3.5 h-3.5 text-orange-500 dark:text-orange-400 shrink-0" />
+                  <Target className="w-3.5 h-3.5 theme-accent-text shrink-0" />
                   Objetivo principal: <span className="text-stone-800 dark:text-stone-200">{split.goal}</span>
                 </p>
               </div>
@@ -93,7 +93,7 @@ export const SplitGuidePanel: React.FC<SplitGuidePanelProps> = ({ onApplySplit }
               <button
                 type="button"
                 onClick={() => onApplySplit(split)}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-white font-bold text-xs sm:text-sm shadow-md shadow-orange-500/20 shrink-0 whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl theme-accent-btn font-bold text-xs sm:text-sm shadow-md shadow-orange-500/20 shrink-0 whitespace-nowrap cursor-pointer"
               >
                 <span>Aplicar a mis rutinas</span>
                 <ArrowRight className="w-4 h-4" />
@@ -104,7 +104,7 @@ export const SplitGuidePanel: React.FC<SplitGuidePanelProps> = ({ onApplySplit }
             <div className="p-5 space-y-5">
               <div>
                 <h4 className="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 flex items-center gap-1.5 mb-3">
-                  <Calendar className="w-3.5 h-3.5 text-orange-500 dark:text-orange-400" />
+                  <Calendar className="w-3.5 h-3.5 theme-accent-text" />
                   Distribución recomendada día por día
                 </h4>
 
@@ -123,7 +123,7 @@ export const SplitGuidePanel: React.FC<SplitGuidePanelProps> = ({ onApplySplit }
                           className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${
                             item.isRest
                               ? 'bg-stone-200/70 dark:bg-white/[0.06] text-stone-500 dark:text-stone-400'
-                              : 'bg-orange-500 text-white'
+                              : 'theme-accent-solid'
                           }`}
                         >
                           {item.day}
@@ -161,7 +161,7 @@ export const SplitGuidePanel: React.FC<SplitGuidePanelProps> = ({ onApplySplit }
                   <ul className="space-y-1.5">
                     {split.whyItWorks.map((point, idx) => (
                       <li key={idx} className="flex items-start gap-2 text-xs sm:text-sm text-stone-700 dark:text-stone-200">
-                        <CheckCircle2 className="w-4 h-4 text-orange-500 dark:text-orange-400 shrink-0 mt-0.5" />
+                        <CheckCircle2 className="w-4 h-4 theme-accent-text shrink-0 mt-0.5" />
                         <span>{point}</span>
                       </li>
                     ))}

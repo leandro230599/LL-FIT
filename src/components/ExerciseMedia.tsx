@@ -147,7 +147,7 @@ export const ExerciseMedia: React.FC<ExerciseMediaProps> = ({
         <span
           className={`absolute bottom-2 left-2 z-10 px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase transition-colors ${
             animate
-              ? 'bg-orange-500 text-white shadow-sm'
+              ? 'theme-accent-solid shadow-sm'
               : 'bg-stone-900/75 text-white backdrop-blur-xs'
           }`}
         >

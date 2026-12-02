@@ -58,7 +58,7 @@ export const ExerciseDetailModal: React.FC<ExerciseDetailModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="exercise-detail-title"
-        className="w-full md:max-w-4xl max-h-[93vh] bg-white dark:bg-[#161312] border-t md:border border-stone-200 dark:border-white/10 rounded-t-3xl md:rounded-3xl shadow-2xl flex flex-col overflow-hidden"
+        className="w-full md:max-w-4xl max-h-[93vh] theme-card border-t md:border border-stone-200 dark:border-white/10 rounded-t-3xl md:rounded-3xl shadow-2xl flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top bar */}
@@ -113,12 +113,12 @@ export const ExerciseDetailModal: React.FC<ExerciseDetailModalProps> = ({
                 >
                   {playingGif ? (
                     <>
-                      <Pause className="w-3.5 h-3.5 text-orange-400" />
+                      <Pause className="w-3.5 h-3.5 theme-accent-text" />
                       Pausar GIF
                     </>
                   ) : (
                     <>
-                      <Play className="w-3.5 h-3.5 text-orange-400 fill-current" />
+                      <Play className="w-3.5 h-3.5 theme-accent-text fill-current" />
                       Ver GIF
                     </>
                   )}
@@ -139,7 +139,7 @@ export const ExerciseDetailModal: React.FC<ExerciseDetailModalProps> = ({
               {/* Quick metadata cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="p-3.5 rounded-2xl bg-stone-50 dark:bg-white/[0.04] border border-stone-200/80 dark:border-white/[0.07] flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-orange-500/15 text-orange-600 dark:text-orange-400 flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-xl theme-accent-soft theme-accent-text flex items-center justify-center shrink-0">
                     <Target className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
@@ -190,7 +190,7 @@ export const ExerciseDetailModal: React.FC<ExerciseDetailModalProps> = ({
               {/* Step by step instructions */}
               <div>
                 <h3 className="flex items-center gap-2 font-display font-bold text-base text-stone-900 dark:text-white mb-3">
-                  <CheckCircle2 className="w-4 h-4 text-orange-500 dark:text-orange-400" />
+                  <CheckCircle2 className="w-4 h-4 theme-accent-text" />
                   Cómo realizar el ejercicio paso a paso
                 </h3>
                 {exercise.steps.length > 0 ? (
@@ -200,7 +200,7 @@ export const ExerciseDetailModal: React.FC<ExerciseDetailModalProps> = ({
                         key={i}
                         className="flex items-start gap-3 p-3 rounded-xl bg-stone-50 dark:bg-white/[0.03] border border-stone-200/70 dark:border-white/[0.06]"
                       >
-                        <span className="w-6 h-6 rounded-full bg-orange-500 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
+                        <span className="w-6 h-6 rounded-full theme-accent-solid font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
                           {i + 1}
                         </span>
                         <p className="text-sm leading-relaxed text-stone-700 dark:text-stone-200">
@@ -220,7 +220,7 @@ export const ExerciseDetailModal: React.FC<ExerciseDetailModalProps> = ({
         </div>
 
         {/* Sticky Footer Action Bar */}
-        <div className="px-5 py-3.5 border-t border-stone-200/80 dark:border-white/[0.08] bg-stone-50/90 dark:bg-[#120F0E] flex items-center gap-3 shrink-0 pb-safe">
+        <div className="px-5 py-3.5 border-t border-stone-200/80 dark:border-white/[0.08] theme-card flex items-center gap-3 shrink-0 pb-safe">
           <button
             type="button"
             onClick={() => onToggleFavorite(exercise.id)}
@@ -240,7 +240,7 @@ export const ExerciseDetailModal: React.FC<ExerciseDetailModalProps> = ({
               onClose();
               onAddToRoutine(exercise);
             }}
-            className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-5 rounded-xl text-sm font-bold bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-white shadow-lg shadow-orange-500/20 transition-all cursor-pointer"
+            className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-5 rounded-xl text-sm font-bold theme-accent-btn shadow-lg shadow-orange-500/20 transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
             Agregar a mi rutina

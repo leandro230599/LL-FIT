@@ -12,11 +12,14 @@ export type MuscleGroupId =
   | 'antebrazos'
   | 'cardio';
 
+export type SpecificMuscleGroupId = Exclude<MuscleGroupId, 'all'>;
+
 export type JointId =
   | 'all'
-  | 'cuello'
   | 'hombros'
+  | 'codos'
   | 'munecas'
+  | 'cuello'
   | 'columna'
   | 'cadera'
   | 'rodillas'
@@ -24,11 +27,23 @@ export type JointId =
 
 export type DayOfWeek = 'lun' | 'mar' | 'mie' | 'jue' | 'vie' | 'sab' | 'dom';
 
+export type WeightUnit = 'kg' | 'ladrillos';
+
+export type ThemeId =
+  | 'carbon-flame'
+  | 'cyber-cyan'
+  | 'neon-lime'
+  | 'velvet-rose'
+  | 'cosmos-purple'
+  | 'solar-light'
+  | 'blossom-pink'
+  | 'ocean-light';
+
 export interface Exercise {
   id: string;
   nameEs: string;
   nameEn: string;
-  group: Exclude<MuscleGroupId, 'all'>;
+  group: SpecificMuscleGroupId;
   bodyPart: string;
   bodyPartEs: string;
   target: string;
@@ -50,7 +65,7 @@ export interface JointMobilityItem {
   prescription: string;
   musclesServed: string[];
   benefit: string;
-  idealBefore: Exclude<MuscleGroupId, 'all'>[];
+  idealBefore: SpecificMuscleGroupId[];
 }
 
 export interface RoutineExercise {
@@ -59,7 +74,8 @@ export interface RoutineExercise {
   sets: number;
   reps: string;
   weightKg: number;
-  restSec: number;
+  weightUnit?: WeightUnit;
+  restSec: number; // 0 = opcional / sin descanso
   notes?: string;
 }
 
@@ -76,6 +92,9 @@ export interface Routine {
   description: string;
   days: DayOfWeek[];
   color: string;
+  isTemporary?: boolean;
+  targetGroups?: SpecificMuscleGroupId[];
+  autoInterleave?: boolean;
   mobility?: RoutineMobilityItem[];
   exercises: RoutineExercise[];
   createdAt: string;
@@ -114,6 +133,7 @@ export interface ActiveExerciseLog {
   uid: string;
   exerciseId: string;
   restSec: number;
+  weightUnit: WeightUnit;
   sets: ActiveSetLog[];
 }
 
@@ -128,6 +148,7 @@ export interface ActiveWorkout {
   id: string;
   routineId: string;
   routineName: string;
+  isTemporary?: boolean;
   startedAt: number;
   mobility?: ActiveMobilityLog[];
   exercises: ActiveExerciseLog[];
@@ -142,7 +163,7 @@ export interface WorkoutLog {
   totalSets: number;
   totalVolumeKg: number;
   exerciseCount: number;
-  muscleGroups: Exclude<MuscleGroupId, 'all'>[];
+  muscleGroups: SpecificMuscleGroupId[];
 }
 
 export interface WeightEntry {
@@ -150,6 +171,7 @@ export interface WeightEntry {
   exerciseId: string;
   date: string; // YYYY-MM-DD
   weightKg: number;
+  weightUnit?: WeightUnit;
   reps: number;
   sets: number;
   rpe?: number;
@@ -164,4 +186,4 @@ export interface BodyWeightEntry {
   notes?: string;
 }
 
-export type AppTab = 'explore' | 'mobility' | 'routines' | 'workout' | 'tracker';
+export type AppTab = 'routines' | 'explore' | 'mobility' | 'workout' | 'tracker';

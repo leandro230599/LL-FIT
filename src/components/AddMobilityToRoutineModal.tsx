@@ -52,7 +52,9 @@ export const AddMobilityToRoutineModal: React.FC<AddMobilityToRoutineModalProps>
       onClick={onClose}
     >
       <div
-        className="w-full sm:max-w-2xl max-h-[90vh] bg-white dark:bg-[#161312] border border-stone-200 dark:border-white/10 rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden"
+        role="dialog"
+        aria-modal="true"
+        className="w-full sm:max-w-2xl max-h-[90vh] theme-card border rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
